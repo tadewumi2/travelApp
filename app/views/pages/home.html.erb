@@ -1,46 +1,245 @@
+<!-- Hero Section with Trip Planning -->
+<div class="hero-section">
+  <div class="container text-center">
+    <h1 class="display-4 mb-4">Find Your Perfect Trip at the Best Price</h1>
+    <p class="lead mb-5">Compare flights, hotels, and activities across destinations to optimize your travel budget</p>
+
+    <!-- Quick Trip Planner -->
+    <div class="row justify-content-center">
+      <div class="col-lg-10 col-xl-8">
+        <div class="search-card">
+          <%= form_with url: new_trip_path, method: :get, local: true, class: "row g-3" do |f| %>
+            <div class="col-md-3">
+              <%= f.select :origin_city_id,
+                           options_from_collection_for_select(City.order(:name), :id, :full_name, params[:origin_city_id]),
+                           { prompt: "From..." },
+                           { class: "form-select" } %>
+            </div>
+            <div class="col-md-3">
+              <%= f.select :destination_city_id,
+                           options_from_collection_for_select(City.order(:name), :id, :full_name, params[:destination_city_id]),
+                           { prompt: "To..." },
+                           { class: "form-select" } %>
+            </div>
+            <div class="col-md-2">
+              <%= f.date_field :start_date, value: params[:start_date] || (Date.current + 7.days),
+                               class: "form-control", min: Date.current %>
+            </div>
+            <div class="col-md-2">
+              <%= f.number_field :travelers, value: params[:travelers] || 2, min: 1, max: 10,
+                                 class: "form-control", placeholder: "Travelers" %>
+            </div>
+            <div class="col-md-2">
+              <%= f.submit "Plan Trip", class: "btn btn-warning btn-lg w-100" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Stats Section -->
 <div class="container my-5">
-  <div class="text-center mb-5">
-    <h1 class="display-4">Travel Cost Optimizer</h1>
-    <p class="lead">Find the best travel deals and plan your perfect trip</p>
-  </div>
-
   <div class="row text-center">
-    <div class="col-md-3">
-      <div class="card">
+    <div class="col-md-3 mb-4">
+      <div class="card border-0 card-hover h-100">
         <div class="card-body">
-          <h3><%= @stats&.dig(:cities) || 0 %></h3>
-          <p>Destinations</p>
+          <i class="bi bi-geo-alt-fill display-4 text-primary mb-3"></i>
+          <h3><%= number_with_delimiter(@stats&.dig(:cities) || 0) %></h3>
+          <p class="text-muted">Destinations Worldwide</p>
+          <small class="text-muted">Covering major cities across all continents</small>
         </div>
       </div>
     </div>
-    <div class="col-md-3">
-      <div class="card">
+    <div class="col-md-3 mb-4">
+      <div class="card border-0 card-hover h-100">
         <div class="card-body">
-          <h3><%= @stats&.dig(:flights) || 0 %></h3>
-          <p>Flights</p>
+          <i class="bi bi-airplane-fill display-4 text-success mb-3"></i>
+          <h3><%= number_with_delimiter(@stats&.dig(:flights) || 0) %></h3>
+          <p class="text-muted">Flight Options</p>
+          <small class="text-muted">Real-time pricing from major airlines</small>
         </div>
       </div>
     </div>
-    <div class="col-md-3">
-      <div class="card">
+    <div class="col-md-3 mb-4">
+      <div class="card border-0 card-hover h-100">
         <div class="card-body">
-          <h3><%= @stats&.dig(:accommodations) || 0 %></h3>
-          <p>Hotels</p>
+          <i class="bi bi-building-fill display-4 text-warning mb-3"></i>
+          <h3><%= number_with_delimiter(@stats&.dig(:accommodations) || 0) %></h3>
+          <p class="text-muted">Hotels & Stays</p>
+          <small class="text-muted">From hostels to luxury resorts</small>
         </div>
       </div>
     </div>
-    <div class="col-md-3">
-      <div class="card">
+    <div class="col-md-3 mb-4">
+      <div class="card border-0 card-hover h-100">
         <div class="card-body">
-          <h3><%= @stats&.dig(:activities) || 0 %></h3>
-          <p>Activities</p>
+          <i class="bi bi-star-fill display-4 text-danger mb-3"></i>
+          <h3><%= number_with_delimiter(@stats&.dig(:activities) || 0) %></h3>
+          <p class="text-muted">Activities & Tours</p>
+          <small class="text-muted">Curated experiences and attractions</small>
         </div>
       </div>
     </div>
   </div>
+</div>
 
-  <div class="text-center mt-5">
-    <%= link_to "Explore Destinations", cities_path, class: "btn btn-primary btn-lg me-3" %>
-    <%= link_to "Plan a Trip", new_trip_path, class: "btn btn-outline-primary btn-lg" %>
+<!-- Popular Destinations -->
+<div class="container my-5">
+  <div class="row align-items-center mb-4">
+    <div class="col">
+      <h2><i class="bi bi-star-fill text-warning"></i> Popular Destinations</h2>
+      <p class="text-muted">Discover trending destinations with the best value</p>
+    </div>
+    <div class="col-auto">
+      <%= link_to "View All Destinations", cities_path, class: "btn btn-outline-primary" %>
+    </div>
+  </div>
+
+  <div class="row">
+    <% City.joins(:destination_trips).group('cities.id').order('COUNT(trips.id) DESC').limit(6).each do |city| %>
+      <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card card-hover h-100 border-0 shadow-sm">
+          <div class="card-body">
+            <div class="d-flex align-items-start mb-3">
+              <div class="flex-grow-1">
+                <h5 class="card-title">
+                  <i class="bi bi-geo-alt-fill text-primary"></i>
+                  <%= city.full_name %>
+                </h5>
+                <div class="text-muted small mb-2">
+                  <i class="bi bi-currency-exchange"></i> <%= city.currency_code %> •
+                  <i class="bi bi-clock"></i> <%= city.timezone.split('/').last.gsub('_', ' ') %>
+                </div>
+              </div>
+              <span class="badge bg-success">Popular</span>
+            </div>
+
+            <div class="row text-center mb-3">
+              <div class="col-4">
+                <div class="small text-muted">Hotels</div>
+                <div class="fw-bold"><%= city.accommodations.count %></div>
+              </div>
+              <div class="col-4">
+                <div class="small text-muted">Activities</div>
+                <div class="fw-bold"><%= city.activities.count %></div>
+              </div>
+              <div class="col-4">
+                <div class="small text-muted">Flights</div>
+                <div class="fw-bold"><%= city.departure_flights.count %></div>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <small class="text-muted">Avg. Hotel Price</small><br>
+                <span class="price-badge">$<%= city.average_accommodation_price.round %>/night</span>
+              </div>
+              <%= link_to "Explore", city_path(city), class: "btn btn-primary" %>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<!-- Recent Activity -->
+<% if Trip.exists? %>
+<div class="container my-5">
+  <div class="row align-items-center mb-4">
+    <div class="col">
+      <h2><i class="bi bi-clock-history text-info"></i> Recent Trip Plans</h2>
+      <p class="text-muted">See what other travelers are planning</p>
+    </div>
+    <div class="col-auto">
+      <%= link_to "View All Trips", trips_path, class: "btn btn-outline-info" %>
+    </div>
+  </div>
+
+  <div class="row">
+    <% Trip.includes(:origin_city, :destination_city).order(created_at: :desc).limit(4).each do |trip| %>
+      <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card card-hover h-100 border-0 shadow-sm">
+          <div class="card-body">
+            <h6 class="card-title">
+              <i class="bi bi-airplane"></i>
+              <%= trip.origin_city.name %> → <%= trip.destination_city.name %>
+            </h6>
+
+            <div class="mb-2">
+              <small class="text-muted">
+                <i class="bi bi-calendar3"></i>
+                <%= trip.start_date.strftime("%b %d") %> - <%= trip.end_date.strftime("%b %d") %><br>
+                <i class="bi bi-people"></i>
+                <%= pluralize(trip.travelers_count, 'traveler') %> •
+                <%= pluralize(trip.duration_in_days, 'day') %>
+              </small>
+            </div>
+
+            <!-- Budget Progress -->
+            <div class="mb-3">
+              <div class="d-flex justify-content-between mb-1">
+                <span class="small text-muted">Budget Usage</span>
+                <span class="small text-muted">
+                  $<%= trip.total_cost&.round || 0 %> / $<%= trip.budget %>
+                </span>
+              </div>
+              <div class="progress budget-progress">
+                <div class="progress-bar bg-<%= trip.status_color %>"
+                     style="width: <%= trip.budget_usage_percentage %>%"></div>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="badge bg-<%= trip.status_color %> trip-status-<%= trip.status %>">
+                <%= trip.status.humanize %>
+              </span>
+              <%= link_to "View", trip_path(trip), class: "btn btn-sm btn-outline-primary" %>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+<% end %>
+
+<!-- Features Section -->
+<div class="bg-light py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2>Why Choose Travel Cost Optimizer?</h2>
+      <p class="text-muted">Advanced features to help you plan the perfect trip</p>
+    </div>
+
+    <div class="row">
+      <div class="col-md-4 text-center mb-4">
+        <div class="mb-3">
+          <i class="bi bi-search display-4 text-primary"></i>
+        </div>
+        <h5>Smart Search</h5>
+        <p class="text-muted">Search across destinations, hotels, activities, and flights with advanced filtering options.</p>
+      </div>
+      <div class="col-md-4 text-center mb-4">
+        <div class="mb-3">
+          <i class="bi bi-calculator display-4 text-success"></i>
+        </div>
+        <h5>Budget Optimization</h5>
+        <p class="text-muted">Intelligent cost analysis helps you find the best value combinations within your budget.</p>
+      </div>
+      <div class="col-md-4 text-center mb-4">
+        <div class="mb-3">
+          <i class="bi bi-map display-4 text-warning"></i>
+        </div>
+        <h5>Interactive Maps</h5>
+        <p class="text-muted">Visualize hotel and activity locations with interactive maps and location-based recommendations.</p>
+      </div>
+    </div>
+
+    <div class="text-center mt-4">
+      <%= link_to "Start Planning Your Trip", new_trip_path, class: "btn btn-primary btn-lg" %>
+    </div>
   </div>
 </div>

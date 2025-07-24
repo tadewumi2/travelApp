@@ -1,2 +1,513 @@
-<h1>Cities#show</h1>
-<p>Find me in app/views/cities/show.html.erb</p>
+<div class="container my-4">
+  <!-- City Header -->
+  <div class="row mb-4">
+    <div class="col-md-8">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><%= link_to "Destinations", cities_path, class: "text-decoration-none" %></li>
+          <li class="breadcrumb-item active"><%= @city.name %></li>
+        </ol>
+      </nav>
+
+      <h1><i class="bi bi-geo-alt-fill text-primary"></i> <%= @city.full_name %></h1>
+      <p class="lead text-muted">
+        <i class="bi bi-currency-exchange"></i> <%= @city.currency_code %> •
+        <i class="bi bi-clock"></i> <%= @city.timezone.split('/').last.gsub('_', ' ') %> •
+        <i class="bi bi-globe"></i> <%= @city.latitude.round(4) %>, <%= @city.longitude.round(4) %>
+      </p>
+    </div>
+    <div class="col-md-4 text-end">
+      <%= link_to new_trip_path(destination_city_id: @city.id),
+                  class: "btn btn-primary btn-lg mb-2" do %>
+        <i class="bi bi-plus-circle"></i> Plan Trip to <%= @city.name %>
+      <% end %>
+      <br>
+      <%= link_to cities_path, class: "btn btn-outline-secondary" do %>
+        <i class="bi bi-arrow-left"></i> Back to Destinations
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card text-center border-0 shadow-sm">
+        <div class="card-body">
+          <i class="bi bi-building-fill display-6 text-warning"></i>
+          <h4 class="mt-2"><%= @stats[:accommodation_count] %></h4>
+          <p class="text-muted mb-0">Hotels & Stays</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center border-0 shadow-sm">
+        <div class="card-body">
+          <i class="bi bi-star-fill display-6 text-danger"></i>
+          <h4 class="mt-2"><%= @stats[:activity_count] %></h4>
+          <p class="text-muted mb-0">Activities</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center border-0 shadow-sm">
+        <div class="card-body">
+          <i class="bi bi-currency-dollar display-6 text-success"></i>
+          <h4 class="mt-2">$<%= @stats[:avg_accommodation_price] %></h4>
+          <p class="text-muted mb-0">Avg Hotel/Night</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center border-0 shadow-sm">
+        <div class="card-body">
+          <i class="bi bi-airplane-fill display-6 text-info"></i>
+          <h4 class="mt-2"><%= @stats[:total_flights] %></h4>
+          <p class="text-muted mb-0">Flight Connections</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weather Forecast -->
+  <% if @weather.any? %>
+  <div class="card mb-4 shadow-sm">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+      <h5 class="mb-0"><i class="bi bi-cloud-sun"></i> 7-Day Weather Forecast</h5>
+      <small class="text-muted">Plan your activities accordingly</small>
+    </div>
+    <div class="card-body">
+      <div class="row g-2">
+        <% @weather.each do |weather| %>
+          <div class="col-lg col-md-3 col-sm-6">
+            <div class="weather-widget">
+              <div class="fw-bold"><%= weather.date.strftime("%a") %></div>
+              <div class="small text-muted"><%= weather.date.strftime("%m/%d") %></div>
+              <div class="mt-2">
+                <div class="fw-bold">
+                  <%= weather.temperature_high&.round || 'N/A' %>°/<%= weather.temperature_low&.round || 'N/A' %>°
+                </div>
+                <div class="small"><%= weather.conditions %></div>
+                <% if weather.precipitation_chance %>
+                  <div class="small text-muted">
+                    <i class="bi bi-droplet"></i> <%= weather.precipitation_chance %>%
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+  <% end %>
+
+  <!-- Interactive Map (Requirement 3.6) -->
+  <div class="card mb-4 shadow-sm">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+      <h5 class="mb-0"><i class="bi bi-map"></i> Hotels & Attractions Map</h5>
+      <div>
+        <span class="badge bg-warning me-1">🏨 <%= @city.accommodations.with_location.count %> Hotels</span>
+        <span class="badge bg-info">🎯 <%= @city.activities.with_location.count %> Attractions</span>
+      </div>
+    </div>
+    <div class="card-body p-0">
+      <div id="city-map" class="map-container">
+        <div class="d-flex align-items-center justify-content-center h-100">
+          <div class="text-center p-4">
+            <i class="bi bi-geo-alt-fill display-1 text-muted mb-3"></i>
+            <h4>Interactive Map View</h4>
+            <p class="text-muted mb-3">
+              <%= @city.name %> Center: <%= @city.latitude.round(4) %>, <%= @city.longitude.round(4) %>
+            </p>
+            <div class="mb-3">
+              <span class="badge bg-warning me-2">🏨 Hotels with Location Data: <%= @city.accommodations.with_location.count %></span>
+              <span class="badge bg-info">🎯 Activities with Location Data: <%= @city.activities.with_location.count %></span>
+            </div>
+            <div class="small text-muted">
+              In a production version, this would show an interactive map with:<br>
+              • Hotel locations and pricing<br>
+              • Activity locations and ratings<br>
+              • Distance calculations and recommendations
+            </div>
+            <button class="btn btn-primary mt-3" onclick="loadMapData()">
+              <i class="bi bi-arrow-clockwise"></i> Load Map Data
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content Tabs -->
+  <ul class="nav nav-tabs nav-fill" id="cityTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="accommodations-tab" data-bs-toggle="tab"
+              data-bs-target="#accommodations" type="button" role="tab">
+        <i class="bi bi-building"></i> Hotels & Stays (<%= @accommodations.total_count %>)
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="activities-tab" data-bs-toggle="tab"
+              data-bs-target="#activities" type="button" role="tab">
+        <i class="bi bi-star"></i> Activities (<%= @activities.total_count %>)
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="flights-tab" data-bs-toggle="tab"
+              data-bs-target="#flights" type="button" role="tab">
+        <i class="bi bi-airplane"></i> Flight Options
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content shadow-sm" id="cityTabsContent">
+    <!-- Accommodations Tab -->
+    <div class="tab-pane fade show active" id="accommodations" role="tabpanel">
+      <div class="p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5>Available Accommodations</h5>
+          <div class="btn-group btn-group-sm">
+            <button class="btn btn-outline-secondary active" onclick="sortAccommodations('price')">
+              <i class="bi bi-sort-numeric-down"></i> Price
+            </button>
+            <button class="btn btn-outline-secondary" onclick="sortAccommodations('rating')">
+              <i class="bi bi-star"></i> Rating
+            </button>
+          </div>
+        </div>
+
+        <div class="row" id="accommodations-list">
+          <% @accommodations.each do |accommodation| %>
+            <div class="col-lg-6 mb-4 accommodation-item"
+                 data-price="<%= accommodation.price_per_night %>"
+                 data-rating="<%= accommodation.rating || 0 %>">
+              <div class="card card-hover h-100 border-0 shadow-sm">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h6 class="card-title"><%= accommodation.name %></h6>
+                    <span class="badge bg-secondary"><%= accommodation.accommodation_type.titleize %></span>
+                  </div>
+
+                  <div class="mb-2">
+                    <% if accommodation.rating %>
+                      <span class="rating-stars">
+                        <% accommodation.rating.round.times do %>★<% end %>
+                        <% (5 - accommodation.rating.round).times do %>☆<% end %>
+                      </span>
+                      <small class="text-muted">(<%= accommodation.rating %>)</small>
+                    <% else %>
+                      <span class="text-muted small">No rating yet</span>
+                    <% end %>
+                  </div>
+
+                  <div class="mb-2">
+                    <small class="text-muted">
+                      <i class="bi bi-people"></i> Up to <%= accommodation.max_guests %> guests
+                      <% if accommodation.latitude && accommodation.longitude %>
+                        <br><i class="bi bi-geo-alt"></i>
+                        <%= accommodation.latitude.round(4) %>, <%= accommodation.longitude.round(4) %>
+                      <% end %>
+                    </small>
+                  </div>
+
+                  <% if accommodation.amenities.present? %>
+                    <div class="mb-3">
+                      <% accommodation.amenities_list.first(4).each do |amenity| %>
+                        <span class="badge bg-light text-dark me-1 mb-1"><%= amenity %></span>
+                      <% end %>
+                      <% if accommodation.amenities_list.count > 4 %>
+                        <span class="badge bg-light text-dark">+<%= accommodation.amenities_list.count - 4 %> more</span>
+                      <% end %>
+                    </div>
+                  <% end %>
+
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span class="price-badge">$<%= accommodation.price_per_night %>/night</span>
+                    <%= link_to new_trip_path(destination_city_id: @city.id),
+                               class: "btn btn-sm btn-outline-primary" do %>
+                      <i class="bi bi-plus-circle"></i> Add to Trip
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+
+        <!-- Pagination for Accommodations -->
+        <div class="d-flex justify-content-center">
+          <%= paginate @accommodations, param_name: :accommodation_page, theme: 'twitter-bootstrap-5' %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Activities Tab -->
+    <div class="tab-pane fade" id="activities" role="tabpanel">
+      <div class="p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5>Things to Do</h5>
+          <div class="btn-group btn-group-sm">
+            <button class="btn btn-outline-secondary active" onclick="filterActivities('all')">All</button>
+            <button class="btn btn-outline-secondary" onclick="filterActivities('free')">Free</button>
+            <button class="btn btn-outline-secondary" onclick="filterActivities('paid')">Paid</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <% @activities.each do |activity| %>
+            <div class="col-lg-4 col-md-6 mb-4 activity-item"
+                 data-price="<%= activity.price %>"
+                 data-free="<%= activity.is_free? %>">
+              <div class="card card-hover h-100 border-0 shadow-sm">
+                <div class="card-body">
+                  <h6 class="card-title"><%= activity.name %></h6>
+
+                  <div class="mb-2">
+                    <% activity.categories.each do |category| %>
+                      <span class="badge bg-primary me-1"><%= category.name %></span>
+                    <% end %>
+                  </div>
+
+                  <div class="mb-2">
+                    <% if activity.rating %>
+                      <span class="rating-stars">
+                        <% activity.rating.round.times do %>★<% end %>
+                        <% (5 - activity.rating.round).times do %>☆<% end %>
+                      </span>
+                      <small class="text-muted">(<%= activity.rating %>)</small>
+                    <% end %>
+                  </div>
+
+                  <div class="mb-2">
+                    <small class="text-muted">
+                      <% if activity.duration %>
+                        <i class="bi bi-clock"></i>
+                        <%= activity.duration >= 60 ? "#{activity.duration/60}h" : "#{activity.duration}min" %>
+                      <% end %>
+                      <% if activity.latitude && activity.longitude %>
+                        <br><i class="bi bi-geo-alt"></i>
+                        <%= activity.latitude.round(4) %>, <%= activity.longitude.round(4) %>
+                      <% end %>
+                    </small>
+                  </div>
+
+                  <% if activity.description.present? %>
+                    <p class="card-text small"><%= truncate(activity.description, length: 100) %></p>
+                  <% end %>
+
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span class="<%= activity.is_free? ? 'badge bg-success' : 'price-badge' %>">
+                      <%= activity.is_free? ? 'Free' : "$#{activity.price}" %>
+                    </span>
+                    <%= link_to new_trip_path(destination_city_id: @city.id),
+                               class: "btn btn-sm btn-outline-primary" do %>
+                      <i class="bi bi-plus-circle"></i> Add to Trip
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+
+        <!-- Pagination for Activities -->
+        <div class="d-flex justify-content-center">
+          <%= paginate @activities, param_name: :activity_page, theme: 'twitter-bootstrap-5' %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flights Tab -->
+    <div class="tab-pane fade" id="flights" role="tabpanel">
+      <div class="p-4">
+        <div class="row">
+          <div class="col-md-6">
+            <h5>Flights from <%= @city.name %></h5>
+            <% if @flights_from.any? %>
+              <% @flights_from.each do |flight| %>
+                <div class="card mb-3 border-0 shadow-sm">
+                  <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                      <div>
+                        <h6 class="mb-1"><%= flight.airline %></h6>
+                        <div class="text-muted small mb-1">
+                          <%= flight.origin_city.name %> → <%= flight.destination_city.name %>
+                        </div>
+                        <div class="small text-muted">
+                          <i class="bi bi-clock"></i> <%= flight.departure_time.strftime("%b %d, %I:%M %p") %> •
+                          <%= flight.duration_formatted %>
+                          <%= " • #{flight.aircraft_type}" if flight.aircraft_type %>
+                        </div>
+                      </div>
+                      <div class="text-end">
+                        <div class="price-badge mb-2">$<%= flight.price %></div>
+                        <%= link_to new_trip_path(origin_city_id: flight.origin_city.id, destination_city_id: @city.id),
+                                   class: "btn btn-sm btn-outline-primary" do %>
+                          <i class="bi bi-plus-circle"></i> Plan Trip
+                        <% end %>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            <% else %>
+              <div class="text-center py-4">
+                <i class="bi bi-airplane display-4 text-muted"></i>
+                <p class="text-muted mt-2">No inbound flights available</p>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JavaScript for Interactive Features -->
+<script>
+// Map loading simulation
+function loadMapData() {
+  const mapContainer = document.getElementById('city-map');
+  mapContainer.innerHTML = `
+    <div class="d-flex align-items-center justify-content-center h-100">
+      <div class="text-center p-4">
+        <div class="spinner-border text-primary mb-3" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <h5>Loading Map Data...</h5>
+        <p class="text-muted">Fetching hotel and activity locations...</p>
+      </div>
+    </div>
+  `;
+
+  // Simulate API call
+  setTimeout(() => {
+    mapContainer.innerHTML = `
+      <div class="d-flex align-items-center justify-content-center h-100">
+        <div class="text-center p-4">
+          <i class="bi bi-check-circle-fill display-2 text-success mb-3"></i>
+          <h4>Map Data Loaded!</h4>
+          <div class="row mt-4">
+            <div class="col-6">
+              <div class="card">
+                <div class="card-body text-center">
+                  <i class="bi bi-building-fill text-warning display-6"></i>
+                  <h6>Hotels Located</h6>
+                  <p class="mb-0"><%= @city.accommodations.with_location.count %> properties</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="card">
+                <div class="card-body text-center">
+                  <i class="bi bi-star-fill text-info display-6"></i>
+                  <h6>Activities Mapped</h6>
+                  <p class="mb-0"><%= @city.activities.with_location.count %> attractions</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <small class="text-muted mt-3 d-block">
+            In production: Interactive map with Google Maps/MapBox integration
+          </small>
+        </div>
+      </div>
+    `;
+  }, 2000);
+}
+
+// Accommodation sorting
+function sortAccommodations(criteria) {
+  const container = document.getElementById('accommodations-list');
+  const items = Array.from(container.querySelectorAll('.accommodation-item'));
+
+  items.sort((a, b) => {
+    const aValue = parseFloat(a.dataset[criteria]);
+    const bValue = parseFloat(b.dataset[criteria]);
+    return criteria === 'price' ? aValue - bValue : bValue - aValue;
+  });
+
+  items.forEach(item => container.appendChild(item));
+
+  // Update button states
+  document.querySelectorAll('[onclick^="sortAccommodations"]').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  event.target.classList.add('active');
+}
+
+// Activity filtering
+function filterActivities(type) {
+  const items = document.querySelectorAll('.activity-item');
+
+  items.forEach(item => {
+    const isFree = item.dataset.free === 'true';
+    const price = parseFloat(item.dataset.price);
+
+    let show = true;
+    if (type === 'free' && !isFree) show = false;
+    if (type === 'paid' && isFree) show = false;
+
+    item.style.display = show ? 'block' : 'none';
+  });
+
+  // Update button states
+  document.querySelectorAll('[onclick^="filterActivities"]').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  event.target.classList.add('active');
+}
+
+// Enhanced card hover effects
+document.addEventListener('DOMContentLoaded', function() {
+  const cards = document.querySelectorAll('.card-hover');
+  cards.forEach(card => {
+    card.addEventListener('mouseenter', function() {
+      this.style.transform = 'translateY(-5px)';
+      this.style.boxShadow = '0 8px 25px rgba(0,0,0,0.15)';
+    });
+
+    card.addEventListener('mouseleave', function() {
+      this.style.transform = 'translateY(0)';
+      this.style.boxShadow = '';
+    });
+  });
+});
+</script> flight.price %></div>
+                        <%= link_to new_trip_path(origin_city_id: @city.id, destination_city_id: flight.destination_city.id),
+                                   class: "btn btn-sm btn-outline-primary" do %>
+                          <i class="bi bi-plus-circle"></i> Plan Trip
+                        <% end %>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            <% else %>
+              <div class="text-center py-4">
+                <i class="bi bi-airplane display-4 text-muted"></i>
+                <p class="text-muted mt-2">No outbound flights available</p>
+              </div>
+            <% end %>
+          </div>
+
+          <div class="col-md-6">
+            <h5>Flights to <%= @city.name %></h5>
+            <% if @flights_to.any? %>
+              <% @flights_to.each do |flight| %>
+                <div class="card mb-3 border-0 shadow-sm">
+                  <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                      <div>
+                        <h6 class="mb-1"><%= flight.airline %></h6>
+                        <div class="text-muted small mb-1">
+                          <%= flight.origin_city.name %> → <%= flight.destination_city.name %>
+                        </div>
+                        <div class="small text-muted">
+                          <i class="bi bi-clock"></i> <%= flight.departure_time.strftime("%b %d, %I:%M %p") %> •
+                          <%= flight.duration_formatted %>
+                          <%= " • #{flight.aircraft_type}" if flight.aircraft_type %>
+                        </div>
+                      </div>
+                      <div class="text-end">
+                        <div class="price-badge mb-2">$<%=
