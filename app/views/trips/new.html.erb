@@ -1,2 +1,279 @@
-<h1>Trips#new</h1>
-<p>Find me in app/views/trips/new.html.erb</p>
+<div class="container my-4">
+  <!-- Header -->
+  <div class="text-center mb-5">
+    <h1><i class="bi bi-plus-circle-fill text-primary"></i> Plan Your Perfect Trip</h1>
+    <p class="lead text-muted">Create a new trip and we'll find the best deals for flights, hotels, and activities.</p>
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <!-- Main Planning Form -->
+      <div class="card border-0 shadow-lg">
+        <div class="card-header bg-primary text-white text-center">
+          <h4 class="mb-0"><i class="bi bi-airplane"></i> Trip Details</h4>
+        </div>
+        <div class="card-body p-4">
+          <%= form_with model: @trip, local: true, class: "needs-validation", novalidate: true do |f| %>
+            <% if @trip.errors.any? %>
+              <div class="alert alert-danger">
+                <h6><i class="bi bi-exclamation-triangle-fill"></i> Please fix the following errors:</h6>
+                <ul class="mb-0">
+                  <% @trip.errors.full_messages.each do |message| %>
+                    <li><%= message %></li>
+                  <% end %>
+                </ul>
+              </div>
+            <% end %>
+
+            <!-- Route Selection -->
+            <div class="row mb-4">
+              <div class="col-md-6">
+                <label for="trip_origin_city_id" class="form-label">
+                  <i class="bi bi-geo-alt"></i> <strong>From</strong>
+                </label>
+                <%= f.select :origin_city_id,
+                             options_from_collection_for_select(@cities, :id, :full_name, @trip.origin_city_id),
+                             { prompt: "Select departure city" },
+                             { class: "form-select form-select-lg", required: true, id: "trip_origin_city_id" } %>
+                <div class="form-text">Choose your departure city</div>
+              </div>
+              <div class="col-md-6">
+                <label for="trip_destination_city_id" class="form-label">
+                  <i class="bi bi-pin-map"></i> <strong>To</strong>
+                </label>
+                <%= f.select :destination_city_id,
+                             options_from_collection_for_select(@cities, :id, :full_name, @trip.destination_city_id),
+                             { prompt: "Select destination" },
+                             { class: "form-select form-select-lg", required: true, id: "trip_destination_city_id" } %>
+                <div class="form-text">Choose your dream destination</div>
+              </div>
+            </div>
+
+            <!-- Date Selection -->
+            <div class="row mb-4">
+              <div class="col-md-4">
+                <label for="trip_start_date" class="form-label">
+                  <i class="bi bi-calendar3"></i> <strong>Departure Date</strong>
+                </label>
+                <%= f.date_field :start_date,
+                                value: @trip.start_date || (Date.current + 7.days),
+                                min: Date.current,
+                                class: "form-control form-control-lg", required: true, id: "trip_start_date" %>
+                <div class="form-text">When do you want to leave?</div>
+              </div>
+              <div class="col-md-4">
+                <label for="trip_end_date" class="form-label">
+                  <i class="bi bi-calendar-check"></i> <strong>Return Date</strong>
+                </label>
+                <%= f.date_field :end_date,
+                                value: @trip.end_date || (Date.current + 14.days),
+                                min: Date.current + 1.day,
+                                class: "form-control form-control-lg", required: true, id: "trip_end_date" %>
+                <div class="form-text">When do you want to return?</div>
+              </div>
+              <div class="col-md-4">
+                <label for="trip_travelers_count" class="form-label">
+                  <i class="bi bi-people"></i> <strong>Travelers</strong>
+                </label>
+                <%= f.number_field :travelers_count,
+                                   value: @trip.travelers_count || 2,
+                                   min: 1, max: 10,
+                                   class: "form-control form-control-lg", required: true, id: "trip_travelers_count" %>
+                <div class="form-text">How many people are traveling?</div>
+              </div>
+            </div>
+
+            <!-- Budget -->
+            <div class="mb-4">
+              <label for="trip_budget" class="form-label">
+                <i class="bi bi-currency-dollar"></i> <strong>Total Budget ($)</strong>
+              </label>
+              <div class="input-group input-group-lg">
+                <span class="input-group-text">$</span>
+                <%= f.number_field :budget,
+                                   step: 0.01, min: 100,
+                                   placeholder: "2500",
+                                   class: "form-control", required: true, id: "trip_budget" %>
+              </div>
+              <div class="form-text">
+                <i class="bi bi-info-circle"></i>
+                Enter your total budget for the entire trip including flights, hotels, and activities.
+                Average budget: <strong>$150-300 per person per day.</strong>
+              </div>
+            </div>
+
+            <!-- Pre-selected destination info -->
+            <% if @trip.destination_city_id.present? %>
+              <div class="alert alert-info">
+                <h6><i class="bi bi-info-circle-fill"></i> Destination Pre-selected</h6>
+                <% city = City.find(@trip.destination_city_id) %>
+                You're planning a trip to <strong><%= city.full_name %></strong>!
+                <br><small class="text-muted">
+                  Average hotel price: $<%= city.average_accommodation_price.round %>/night •
+                  Currency: <%= city.currency_code %> •
+                  <%= pluralize(city.activities.count, 'activity') %> available
+                </small>
+              </div>
+            <% end %>
+
+            <!-- Action Buttons -->
+            <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+              <%= link_to root_path, class: "btn btn-outline-secondary btn-lg" do %>
+                <i class="bi bi-arrow-left"></i> Cancel
+              <% end %>
+              <%= f.submit "Create My Trip Plan", class: "btn btn-primary btn-lg px-5" do %>
+                <i class="bi bi-plus-circle"></i> Create My Trip Plan
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar with Tips -->
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-light">
+          <h6 class="mb-0"><i class="bi bi-lightbulb-fill text-warning"></i> Trip Planning Tips</h6>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <div class="d-flex align-items-center mb-2">
+              <i class="bi bi-calendar-check text-success me-2"></i>
+              <strong>Book in advance</strong>
+            </div>
+            <small class="text-muted">Flight prices are typically lowest 6-8 weeks before departure.</small>
+          </div>
+
+          <div class="mb-3">
+            <div class="d-flex align-items-center mb-2">
+              <i class="bi bi-cloud-sun text-info me-2"></i>
+              <strong>Check weather</strong>
+            </div>
+            <small class="text-muted">Plan activities based on seasonal weather patterns and forecasts.</small>
+          </div>
+
+          <div class="mb-3">
+            <div class="d-flex align-items-center mb-2">
+              <i class="bi bi-piggy-bank text-warning me-2"></i>
+              <strong>Budget wisely</strong>
+            </div>
+            <small class="text-muted">Include 15-20% buffer for meals, tips, and unexpected expenses.</small>
+          </div>
+
+          <div class="mb-3">
+            <div class="d-flex align-items-center mb-2">
+              <i class="bi bi-geo-alt text-danger me-2"></i>
+              <strong>Location matters</strong>
+            </div>
+            <small class="text-muted">Central hotels save on transport costs and time.</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Popular Routes -->
+      <div class="card border-0 shadow-sm mt-4">
+        <div class="card-header bg-light">
+          <h6 class="mb-0"><i class="bi bi-graph-up-arrow text-success"></i> Popular Routes</h6>
+        </div>
+        <div class="card-body">
+          <% City.joins(:destination_trips).group('cities.name', 'cities.id').order('COUNT(trips.id) DESC').limit(5).each do |city| %>
+            <% trip_count = city.destination_trips.count %>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div>
+                <div class="fw-bold small"><%= city.name %></div>
+                <div class="text-muted" style="font-size: 0.8rem;"><%= city.country %></div>
+              </div>
+              <span class="badge bg-primary"><%= pluralize(trip_count, 'trip') %></span>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Budget Guidelines -->
+      <div class="card border-0 shadow-sm mt-4">
+        <div class="card-header bg-light">
+          <h6 class="mb-0"><i class="bi bi-calculator text-primary"></i> Budget Guidelines</h6>
+        </div>
+        <div class="card-body">
+          <div class="small">
+            <div class="d-flex justify-content-between mb-2">
+              <span>Budget Travel:</span>
+              <span class="fw-bold">$50-100/day</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+              <span>Mid-range:</span>
+              <span class="fw-bold">$100-200/day</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+              <span>Luxury:</span>
+              <span class="fw-bold">$200+/day</span>
+            </div>
+            <hr>
+            <div class="text-muted" style="font-size: 0.8rem;">
+              * Per person, includes accommodation, meals, activities, and local transport
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JavaScript for Enhanced UX -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Auto-calculate duration and suggest budget
+  const startDate = document.getElementById('trip_start_date');
+  const endDate = document.getElementById('trip_end_date');
+  const travelers = document.getElementById('trip_travelers_count');
+  const budget = document.getElementById('trip_budget');
+
+  function updateSuggestions() {
+    if (startDate.value && endDate.value && travelers.value) {
+      const start = new Date(startDate.value);
+      const end = new Date(endDate.value);
+      const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+      const travelerCount = parseInt(travelers.value);
+
+      if (days > 0) {
+        // Suggest budget based on mid-range travel ($150/day per person)
+        const suggestedBudget = days * travelerCount * 150;
+
+        if (!budget.value) {
+          budget.placeholder = suggestedBudget.toString();
+        }
+      }
+    }
+  }
+
+  startDate.addEventListener('change', updateSuggestions);
+  endDate.addEventListener('change', updateSuggestions);
+  travelers.addEventListener('change', updateSuggestions);
+
+  // Validate form
+  const form = document.querySelector('.needs-validation');
+  form.addEventListener('submit', function(event) {
+    if (!form.checkValidity()) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    form.classList.add('was-validated');
+  });
+
+  // Auto-update end date when start date changes
+  startDate.addEventListener('change', function() {
+    const selectedStart = new Date(this.value);
+    const minEnd = new Date(selectedStart);
+    minEnd.setDate(minEnd.getDate() + 1);
+
+    endDate.min = minEnd.toISOString().split('T')[0];
+
+    if (endDate.value && new Date(endDate.value) <= selectedStart) {
+      const suggestedEnd = new Date(selectedStart);
+      suggestedEnd.setDate(suggestedEnd.getDate() + 7);
+      endDate.value = suggestedEnd.toISOString().split('T')[0];
+    }
+  });
+});
+</script>
