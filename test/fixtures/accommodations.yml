@@ -1,0 +1,23 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  city: one
+  name: MyString
+  accommodation_type: MyString
+  price_per_night: 9.99
+  rating: 9.99
+  latitude: 9.99
+  longitude: 9.99
+  amenities: MyText
+  max_guests: 1
+
+two:
+  city: two
+  name: MyString
+  accommodation_type: MyString
+  price_per_night: 9.99
+  rating: 9.99
+  latitude: 9.99
+  longitude: 9.99
+  amenities: MyText
+  max_guests: 1

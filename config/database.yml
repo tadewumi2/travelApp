@@ -1,0 +1,22 @@
+default: &default
+  adapter: mysql2
+  encoding: utf8mb4
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  username: tosin
+  password: password
+  host: localhost
+  port: 3306
+
+development:
+  <<: *default
+  database: travel_cost_optimizer_development
+
+test:
+  <<: *default
+  database: travel_cost_optimizer_test
+
+production:
+  <<: *default
+  database: travel_cost_optimizer_production
+  username: travel
+  password: password

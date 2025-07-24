@@ -1,0 +1,21 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  origin_city: one
+  destination_city: one
+  airline: MyString
+  price: 9.99
+  departure_time: 2025-07-24 08:23:15
+  arrival_time: 2025-07-24 08:23:15
+  duration: 1
+  aircraft_type: MyString
+
+two:
+  origin_city: two
+  destination_city: two
+  airline: MyString
+  price: 9.99
+  departure_time: 2025-07-24 08:23:15
+  arrival_time: 2025-07-24 08:23:15
+  duration: 1
+  aircraft_type: MyString

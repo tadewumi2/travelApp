@@ -1,0 +1,46 @@
+<div class="container my-5">
+  <div class="text-center mb-5">
+    <h1 class="display-4">Travel Cost Optimizer</h1>
+    <p class="lead">Find the best travel deals and plan your perfect trip</p>
+  </div>
+
+  <div class="row text-center">
+    <div class="col-md-3">
+      <div class="card">
+        <div class="card-body">
+          <h3><%= @stats&.dig(:cities) || 0 %></h3>
+          <p>Destinations</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card">
+        <div class="card-body">
+          <h3><%= @stats&.dig(:flights) || 0 %></h3>
+          <p>Flights</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card">
+        <div class="card-body">
+          <h3><%= @stats&.dig(:accommodations) || 0 %></h3>
+          <p>Hotels</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card">
+        <div class="card-body">
+          <h3><%= @stats&.dig(:activities) || 0 %></h3>
+          <p>Activities</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center mt-5">
+    <%= link_to "Explore Destinations", cities_path, class: "btn btn-primary btn-lg me-3" %>
+    <%= link_to "Plan a Trip", new_trip_path, class: "btn btn-outline-primary btn-lg" %>
+  </div>
+</div>

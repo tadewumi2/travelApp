@@ -1,0 +1,15 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  trip: one
+  component: one
+  component_type: Component
+  selected: false
+  booking_date: 2025-07-24
+
+two:
+  trip: two
+  component: two
+  component_type: Component
+  selected: false
+  booking_date: 2025-07-24
