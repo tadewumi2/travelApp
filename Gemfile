@@ -5,7 +5,7 @@ ruby "3.2.2"
 
 gem "rails", "~> 7.1.0"
 gem "mysql2", "~> 0.5"
-gem "puma", "~> 6.4"
+gem "puma", "~> 7.0"
 gem "importmap-rails"
 gem "turbo-rails"
 gem "stimulus-rails"
