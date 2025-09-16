@@ -165,7 +165,7 @@ GEM
     net-smtp (0.5.1)
       net-protocol
     nio4r (2.7.4)
-    nokogiri (1.18.9)
+    nokogiri (1.18.10)
       mini_portile2 (~> 2.8.2)
       racc (~> 1.4)
     popper_js (2.11.8)
@@ -274,7 +274,7 @@ DEPENDENCIES
   jquery-rails
   kaminari
   mysql2 (~> 0.5)
-  nokogiri (= 1.18.9)
+  nokogiri (= 1.18.10)
   puma (~> 6.4)
   rails (~> 7.1.0)
   sassc-rails

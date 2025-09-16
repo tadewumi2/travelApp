@@ -13,7 +13,7 @@ gem "jbuilder"
 gem "tzinfo-data", platforms: %i[ mingw mswin x64_mingw jruby ]
 gem "bootsnap", require: false
 gem "sassc-rails"
-gem "nokogiri", "1.18.9", platform: :ruby
+gem "nokogiri", "1.18.10", platform: :ruby
 
 # Travel Cost Optimizer specific gems
 gem 'httparty'
